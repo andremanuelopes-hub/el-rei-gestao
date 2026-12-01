@@ -28,6 +28,7 @@ type LinhaSemanal = { data:string; categoria_id:number; valor:number };
 type SemanaMensal = { faturas:number; caixa:number; outras:number; despesas:number };
 type TotaisMensais = Record<GrupoSemanal,number>;
 const totaisVazios = ():TotaisMensais => ({caixa_banco:0,venda_faturada:0,venda_outra:0,despesa_faturada:0,despesa_outra:0});
+const hojeRecibo = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Lisbon',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const hoje = () => new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const euro = (n:number) => new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n);
 // Aceita somas simples com virgula decimal, sem executar codigo introduzido pelo utilizador.
@@ -232,7 +233,7 @@ export default function Home(){
  const [recibosSemana,setRecibosSemana]=useState('');
  const [recibosErro,setRecibosErro]=useState('');
  const [reciboEditando,setReciboEditando]=useState<string|null>(null);
- const [novoRecibo,setNovoRecibo]=useState({data:hoje(),cliente:'',numero:'',fatura:'',valor:''});
+ const [novoRecibo,setNovoRecibo]=useState({data:hojeRecibo(),cliente:'',numero:'',fatura:'',valor:''});
  const [faturasInternas,setFaturasInternas]=useState<FaturaInterna[]>([]);
  const [faturaEditando,setFaturaEditando]=useState<string|null>(null);
  const [novaFatura,setNovaFatura]=useState({data:hoje(),cliente:'',numero:'',valor:'',tipo_fatura:'fatura' as TipoFatura});
@@ -277,7 +278,7 @@ export default function Home(){
  useEffect(()=>{if(!session){setAutorizado(false);return}let active=true;void supabase.from('administradores').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data,error})=>{if(active){setAutorizado(!!data&&!error);if(error)setEstado(mensagemErro(error))}});return ()=>{active=false}},[session]);
  useEffect(()=>{if(!session||!autorizado)return;void carregarCategorias();void carregarDia();void carregarResumos();void carregarFornecedores()},[session,autorizado]);
  useEffect(()=>{if(session&&autorizado)void carregarDia()},[data]);
- useEffect(()=>{if(session&&autorizado){void carregarSemana();void carregarFaturas();void carregarRecibos();setReciboEditando(null);setNovoRecibo({data:semana,cliente:'',numero:'',fatura:'',valor:''})}},[semana,session,autorizado]);
+ useEffect(()=>{if(session&&autorizado){void carregarSemana();void carregarFaturas();void carregarRecibos();setReciboEditando(null);setNovoRecibo({data:hojeRecibo(),cliente:'',numero:'',fatura:'',valor:''})}},[semana,session,autorizado]);
  useEffect(()=>{if(session&&autorizado&&categorias.length){void carregarGrupos()}},[categorias,session,autorizado]);
  useEffect(()=>{if(session&&autorizado&&aba==='mensal')void carregarMes()},[mes,aba,session,autorizado]);
   useEffect(()=>{if(session&&autorizado&&aba==='banco_cofre')void carregarMovimentosCaixa()},[aba,session,autorizado]);
@@ -604,8 +605,8 @@ async function carregarRecibos(){
  const {data:rows,error}=await supabase.from('recibos_faturas_internos').select('id,data,cliente,numero,fatura,valor').gte('data',semana).lte('data',somarDias(semana,6)).order('data',{ascending:false}).order('id');
  if(error){setRecibosErro(mensagemErro(error));return}setRecibos((rows||[]) as ReciboInterno[]);setRecibosSemana(semana);
  }
- function limparRecibo(){setReciboEditando(null);setNovoRecibo({data:semana,cliente:'',numero:'',fatura:'',valor:''})}
- async function guardarRecibo(e:FormEvent){e.preventDefault();const valor=Number(novoRecibo.valor.replace(',','.'));if(!novoRecibo.cliente.trim()||!novoRecibo.numero.trim()||!novoRecibo.fatura.trim()||!Number.isFinite(valor)||valor<=0||novoRecibo.data<semana||novoRecibo.data>somarDias(semana,6)){setEstado('Preenche os dados do recibo, com valor positivo e data dentro da semana.');return}setBusy(true);try{const payload={...novoRecibo,cliente:novoRecibo.cliente.trim(),numero:novoRecibo.numero.trim(),fatura:novoRecibo.fatura.trim(),valor};const {error}=reciboEditando?await supabase.from('recibos_faturas_internos').update(payload).eq('id',reciboEditando):await supabase.from('recibos_faturas_internos').insert(payload);if(error)throw error;limparRecibo();await carregarRecibos();setEstado('Recibo guardado.')}catch(e){setEstado('Erro no recibo: '+mensagemErro(e))}finally{setBusy(false)}}
+ function limparRecibo(){setReciboEditando(null);setNovoRecibo({data:hojeRecibo(),cliente:'',numero:'',fatura:'',valor:''})}
+ async function guardarRecibo(e:FormEvent){e.preventDefault();const valor=Number(novoRecibo.valor.replace(',','.'));if(!novoRecibo.cliente.trim()||!novoRecibo.numero.trim()||!novoRecibo.fatura.trim()||!Number.isFinite(valor)||valor<=0||!novoRecibo.data){setEstado('Preenche os dados do recibo, com valor positivo e data válida.');return}setBusy(true);try{const payload={...novoRecibo,cliente:novoRecibo.cliente.trim(),numero:novoRecibo.numero.trim(),fatura:novoRecibo.fatura.trim(),valor};const {error}=reciboEditando?await supabase.from('recibos_faturas_internos').update(payload).eq('id',reciboEditando):await supabase.from('recibos_faturas_internos').insert(payload);if(error)throw error;limparRecibo();await carregarRecibos();setEstado('Recibo guardado na semana de '+dataPT(inicioSemana(payload.data))+'.')}catch(e){setEstado('Erro no recibo: '+mensagemErro(e))}finally{setBusy(false)}}
  async function eliminarRecibo(r:ReciboInterno){if(!window.confirm('Eliminar recibo '+r.numero+'?'))return;setBusy(true);try{const {error}=await supabase.from('recibos_faturas_internos').delete().eq('id',r.id);if(error)throw error;limparRecibo();await carregarRecibos();setEstado('Recibo eliminado.')}catch(e){setEstado('Erro no recibo: '+mensagemErro(e))}finally{setBusy(false)}}
  async function carregarFaturas(){setFaturasLoading(true);const {data:rows,error}=await supabase.from('faturas_emitidas_internas').select('id,data,cliente,numero,valor,tipo_fatura').gte('data',semana).lte('data',somarDias(semana,6)).order('data',{ascending:false});if(error)setEstado('Faturas emitidas: '+mensagemErro(error));else setFaturasInternas((rows||[]) as FaturaInterna[]);setFaturasLoading(false)}
  async function guardarFatura(e:FormEvent){e.preventDefault();const valor=Number(novaFatura.valor.replace(',','.'));if(!novaFatura.cliente.trim()||!novaFatura.numero.trim()||!Number.isFinite(valor)||valor<=0){setEstado('Preenche cliente, número e valor positivo.');return}setBusy(true);try{const payload={data:novaFatura.data,cliente:novaFatura.cliente.trim(),numero:novaFatura.numero.trim(),valor,tipo_fatura:novaFatura.tipo_fatura};const {error}=faturaEditando?await supabase.from('faturas_emitidas_internas').update(payload).eq('id',faturaEditando):await supabase.from('faturas_emitidas_internas').insert(payload);if(error)throw error;setFaturaEditando(null);setNovaFatura({data:hoje(),cliente:'',numero:'',valor:'',tipo_fatura:'fatura'});await carregarFaturas();await carregarMes();setEstado('Fatura registada para controlo interno.')}catch(e){setEstado('Erro na fatura: '+mensagemErro(e))}finally{setBusy(false)}}
