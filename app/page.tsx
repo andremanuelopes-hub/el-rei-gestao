@@ -68,6 +68,21 @@ function AgendaSemanal(){
  const [diaSelecionado,setDiaSelecionado]=useState(()=>hoje());
  const [inicio,setInicio]=useState(()=>inicioSemana(hoje()));
  const [tarefas,setTarefas]=useState<TarefaAgenda[]>([]);
+ type Rotina = {id:string;descricao:string;dia:number;ativa:boolean};
+ const [rotinas,setRotinas]=useState<Rotina[]>([]);
+ const [gerirRotinas,setGerirRotinas]=useState(false);
+ const [novaRotina,setNovaRotina]=useState({descricao:'',dia:1});
+ const [erroRotinas,setErroRotinas]=useState('');
+ async function guardarRotina(r:Rotina){
+  setErroRotinas('');
+  const {error}=await supabase.from('agenda_rotinas').update({descricao:r.descricao.trim(),dia:r.dia,ativa:r.ativa}).eq('id',r.id);
+  if(error){setErroRotinas(mensagemErro(error));return;} await carregar();
+ }
+ async function adicionarRotina(e:FormEvent){
+  e.preventDefault(); if(!novaRotina.descricao.trim())return;
+  const {error}=await supabase.from('agenda_rotinas').insert({...novaRotina,descricao:novaRotina.descricao.trim()});
+  if(error){setErroRotinas(mensagemErro(error));return;} setNovaRotina({descricao:'',dia:1});await carregar();
+ }
  const [carregando,setCarregando]=useState(false);
  const [erro,setErro]=useState('');
  const [formAberto,setFormAberto]=useState(false);
@@ -79,6 +94,10 @@ function AgendaSemanal(){
  async function carregar(){
   setCarregando(true);setErro('');
   try{
+   const geracao=await supabase.rpc('agenda_gerar_rotinas');
+   const regras=await supabase.from('agenda_rotinas').select('id,descricao,dia,ativa').order('dia').order('descricao');
+   if(geracao.error||regras.error)setErroRotinas('Rotinas mensais: '+mensagemErro(geracao.error||regras.error));
+   else {setErroRotinas('');setRotinas((regras.data||[]) as Rotina[]);}
    const todas:TarefaAgenda[]=[];
    for(let offset=0;;offset+=500){
     const {data,error}=await supabase.from('agenda_tarefas').select('id,data,hora,descricao,concluida').order('data').order('hora').range(offset,offset+499);
@@ -90,7 +109,7 @@ function AgendaSemanal(){
   }catch(e){setErro('Não foi possível carregar a agenda: '+mensagemErro(e))}
   finally{setCarregando(false)}
  }
- useEffect(()=>{void carregar();const t=window.setInterval(()=>setAgora(new Date()),60000);return()=>window.clearInterval(t)},[]);
+ useEffect(()=>{void carregar();const t=window.setInterval(()=>setAgora(new Date()),60000);return()=>window.clearInterval(t)},[hojeIso.slice(0,7)]);
  const fim=somarDias(inicio,6);
  const primeiroMes=mesAgenda+'-01';
  const mesData=new Date(primeiroMes+'T12:00:00');
@@ -157,6 +176,14 @@ function AgendaSemanal(){
    <button type="button" className={aberta&&vista==='semana'?'ativa':''} aria-expanded={aberta&&vista==='semana'} onClick={()=>{if(aberta&&vista==='semana')setAberta(false);else{setVista('semana');setAberta(true)}}}><strong>Vista Semanal</strong><small>{dataPT(inicio)} a {dataPT(fim)}</small></button>
    <button type="button" className={aberta&&vista==='mes'?'ativa':''} aria-expanded={aberta&&vista==='mes'} onClick={()=>{if(aberta&&vista==='mes')setAberta(false);else{setVista('mes');setAberta(true)}}}><strong>Vista Mensal</strong><small>{nomeMes}</small></button>
   </div>
+  <button type="button" className="ghost" onClick={()=>setGerirRotinas(v=>!v)}>Gerir rotinas mensais</button>
+  {erroRotinas&&<p role="alert">{erroRotinas}</p>}
+  {gerirRotinas&&<div className="agenda-form"><h3>Rotinas mensais automáticas</h3><p>As alterações aplicam-se às ocorrências ainda não geradas. As tarefas já criadas podem ser editadas na agenda.</p>
+  {rotinas.map(r=><form key={r.id} className="agenda-form-campos" style={{marginBottom:12}} onSubmit={e=>{e.preventDefault();void guardarRotina(r)}}>
+  <label>Descrição<input required maxLength={300} value={r.descricao} onChange={e=>setRotinas(v=>v.map(x=>x.id===r.id?{...x,descricao:e.target.value}:x))}/></label>
+  <label>Dia<select value={r.dia} onChange={e=>setRotinas(v=>v.map(x=>x.id===r.id?{...x,dia:Number(e.target.value)}:x))}><option value={0}>Último dia</option>{Array.from({length:31},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</select></label>
+  <label>Ativa<input type="checkbox" checked={r.ativa} onChange={e=>setRotinas(v=>v.map(x=>x.id===r.id?{...x,ativa:e.target.checked}:x))}/></label><button type="submit">Guardar</button></form>)}
+  <form className="agenda-form-campos" onSubmit={e=>void adicionarRotina(e)}><label>Nova rotina<input required maxLength={300} value={novaRotina.descricao} onChange={e=>setNovaRotina(v=>({...v,descricao:e.target.value}))}/></label><label>Dia<select value={novaRotina.dia} onChange={e=>setNovaRotina(v=>({...v,dia:Number(e.target.value)}))}><option value={0}>Último dia</option>{Array.from({length:31},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</select></label><button type="submit">Adicionar rotina</button></form></div>}
   {aberta&&<div className="agenda-barra"><div className="agenda-detalhe">
     {vista==='semana'?<>
     <div className="agenda-nav"><button type="button" className="ghost" onClick={()=>setInicio(somarDias(inicio,-7))}>‹ Semana anterior</button><button type="button" className="ghost" onClick={()=>setInicio(inicioSemana(hoje()))}>Esta semana</button><button type="button" className="ghost" onClick={()=>setInicio(somarDias(inicio,7))}>Semana seguinte ›</button></div>
