@@ -233,3 +233,33 @@ button.ghost:hover:not(:disabled) { background:#f0e1d7; }
 @media (max-width:850px) {
   .preview-shell > .preview-content { padding:20px 15px; }
 }
+
+/* Renovacao visual: preserva marca e regras de negocio */
+.preview-shell{grid-template-columns:244px minmax(0,1fr);background:#f8f4ed}
+.preview-shell.preview-collapsed{grid-template-columns:64px minmax(0,1fr)}
+header:has(.brand-with-logo){padding:8px 20px;gap:12px}
+header .brand-with-logo .brand-logo{width:88px}
+header .brand-label{font-size:22px;letter-spacing:1.5px}
+.preview-sidebar{padding:12px 10px;background:#60192e}
+.preview-nav{gap:14px}
+.preview-group{display:flex;flex-direction:column;gap:3px;min-width:0}
+.preview-group-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#e3c3cc;padding:5px 9px;font-weight:700}
+.preview-nav button{display:flex;align-items:center;gap:10px;padding:9px 10px;min-height:38px;font-size:13px;line-height:1.25;border-radius:7px;white-space:normal}
+.preview-nav svg{width:19px;height:19px;flex:none}
+.preview-nav button.ghost:hover{background:#79374b;color:white}
+.preview-collapsed .preview-nav button span,.preview-collapsed .preview-group-label{display:none}
+.preview-collapsed .preview-nav button{justify-content:center;padding:9px 0}
+.preview-content .metric,.preview-content .panel{border-color:#e9dfd6;box-shadow:0 2px 8px #392d2c08;border-radius:12px}
+.preview-content .metric strong{font-variant-numeric:tabular-nums;font-size:clamp(22px,2.4vw,32px);letter-spacing:-.5px}
+.preview-content .tablewrap{max-width:100%;border-radius:8px}
+.preview-content table{font-variant-numeric:tabular-nums;font-size:14px}
+.preview-content thead th{background:#f5eee7;color:#60192e;font-size:12px}
+.preview-content td,.preview-content th{padding:9px 10px}
+.preview-content tbody tr:hover{background:#faf6f0}
+.preview-content input,.preview-content select,.preview-content textarea{border-radius:8px;max-width:100%}
+.preview-content button:focus-visible,.preview-nav button:focus-visible{outline:2px solid #b68b53;outline-offset:2px}
+.preview-content .status:not(:empty){min-height:0;padding:10px 14px;background:#fff3e4;border-radius:8px;border-left:3px solid #641d32;margin:0 0 14px}
+.preview-period{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.preview-period input{width:125px;min-width:0}
+.preview-period button{padding:9px 12px;min-height:40px}
+@media(max-width:850px){.preview-shell,.preview-shell.preview-collapsed{grid-template-columns:minmax(0,1fr)}.preview-nav{display:flex;flex-direction:row;overflow-x:auto;gap:12px}.preview-group{flex:none}.preview-collapsed .preview-nav{gap:5px}.preview-collapsed .preview-group{flex-direction:row}.preview-collapsed .preview-nav button{width:40px}.preview-content .toolbar{flex-wrap:wrap}header .brand-label{font-size:17px}}
