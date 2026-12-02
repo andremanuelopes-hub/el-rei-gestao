@@ -221,3 +221,15 @@ button.ghost:hover:not(:disabled) { background:#f0e1d7; }
 
 /* Interface experimental */
 .preview-shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 90px);max-width:1600px;margin:auto}.preview-shell.preview-collapsed{grid-template-columns:90px minmax(0,1fr)}.preview-sidebar{background:#641d32;padding:20px 12px;color:#fff;min-width:0}.preview-toggle{width:100%;padding:10px 5px;border:1px solid #b88d98;background:transparent;font-size:13px;margin-bottom:16px}.preview-nav{display:flex;flex-direction:column;gap:6px}.preview-nav button{width:100%;text-align:left;padding:12px 10px;font-size:14px;background:#fff3e4;color:#641d32}.preview-nav button.ghost{background:transparent;color:#fff;border:1px solid transparent}.preview-nav button:hover{border-color:#d6aab6}.preview-content{width:100%;min-width:0;max-width:1200px;padding:24px}.preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.preview-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}.preview-shortcuts{display:flex;gap:10px;flex-wrap:wrap}.preview-content [hidden]{display:none!important}@media(max-width:850px){.preview-shell,.preview-shell.preview-collapsed{grid-template-columns:minmax(0,1fr)}.preview-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.preview-sidebar{padding:10px}.preview-toggle{margin-bottom:6px}.preview-content{padding:15px}}@media(max-width:480px){.preview-metrics{grid-template-columns:1fr}}
+
+/* Alinhamento global dos modulos da nova interface */
+.preview-shell { max-width:none; margin:0; align-items:start; }
+.preview-shell > .preview-content { align-self:start; margin:0; max-width:none; width:100%; min-width:0; padding:20px 24px; }
+.preview-content > .status:empty { display:none; }
+.preview-content > h1:first-child, .preview-content > .preview-heading h1 { margin-top:0; }
+@media (min-width:851px) {
+  .preview-shell > .preview-sidebar { position:sticky; top:0; align-self:start; min-height:calc(100vh - 90px); max-height:100vh; overflow-y:auto; }
+}
+@media (max-width:850px) {
+  .preview-shell > .preview-content { padding:20px 15px; }
+}
