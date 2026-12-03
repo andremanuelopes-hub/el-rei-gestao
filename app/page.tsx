@@ -42,11 +42,12 @@ const somarValoresDiario=(texto:string):number|null=>{
 
 // Datas apresentadas em DD/MM/AAAA; Supabase continua a receber AAAA-MM-DD.
 const dataPT=(iso:string|null|undefined)=>{if(!iso)return '—';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);return m?`${m[3]}/${m[2]}/${m[1]}`:iso};
+const mascaraData=(texto:string)=>{const n=texto.replace(/\D/g,'').slice(0,8);return [n.slice(0,2),n.slice(2,4),n.slice(4,8)].filter(Boolean).join('/')};
 function DataPortugues({value,onChange,required,id,'aria-label':ariaLabel}:{value:string;onChange:(e:{target:{value:string}})=>void;required?:boolean;id?:string;'aria-label'?:string;type?:string;min?:string;max?:string;step?:string;placeholder?:string}){
  const [texto,setTexto]=useState(dataPT(value)==='—'?'':dataPT(value));
  useEffect(()=>{setTexto(dataPT(value)==='—'?'':dataPT(value))},[value]);
  const converter=(v:string)=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return null;const iso=`${m[3]}-${m[2]}-${m[1]}`;const d=new Date(iso+'T12:00:00');return !Number.isNaN(d.getTime())&&d.getFullYear()===Number(m[3])&&d.getMonth()+1===Number(m[2])&&d.getDate()===Number(m[1])?iso:null};
- return <input id={id} aria-label={ariaLabel} type="text" inputMode="numeric" placeholder="DD/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Data no formato DD/MM/AAAA" required={required} value={texto} onChange={e=>{const t=e.target.value;setTexto(t);const iso=converter(t);if(iso)onChange({target:{value:iso}})}} onBlur={()=>{if(!converter(texto))setTexto(dataPT(value)==='—'?'':dataPT(value))}}/>;
+ return <input id={id} aria-label={ariaLabel} type="text" inputMode="numeric" placeholder="DD/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Data no formato DD/MM/AAAA" required={required} value={texto} onChange={e=>{const t=mascaraData(e.target.value);setTexto(t);const iso=converter(t);if(iso)onChange({target:{value:iso}})}} onBlur={()=>{if(!converter(texto))setTexto(dataPT(value)==='—'?'':dataPT(value))}}/>;
 }
 
 function mensagemErro(e:unknown):string {
