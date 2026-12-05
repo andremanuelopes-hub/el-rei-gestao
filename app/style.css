@@ -263,3 +263,9 @@ header .brand-label{font-size:22px;letter-spacing:1.5px}
 .preview-period input{width:125px;min-width:0}
 .preview-period button{padding:9px 12px;min-height:40px}
 @media(max-width:850px){.preview-shell,.preview-shell.preview-collapsed{grid-template-columns:minmax(0,1fr)}.preview-nav{display:flex;flex-direction:row;overflow-x:auto;gap:12px}.preview-group{flex:none}.preview-collapsed .preview-nav{gap:5px}.preview-collapsed .preview-group{flex-direction:row}.preview-collapsed .preview-nav button{width:40px}.preview-content .toolbar{flex-wrap:wrap}header .brand-label{font-size:17px}}
+
+/* Compact weather forecast in the authenticated header */
+.header-weather{display:flex;align-items:center;gap:12px;color:#fff3e4;min-width:0;font-size:12px;line-height:1.15}
+.weather-place{font-weight:bold;display:grid;gap:4px;white-space:nowrap}.weather-place a{font-size:9px;color:#e5cdb8;font-weight:normal}.weather-day{display:grid;justify-items:center;gap:3px;min-width:65px;padding:0 8px;border-left:1px solid #ffffff30;white-space:nowrap}.weather-values{display:flex;align-items:center;gap:4px}.weather-icon{font-size:20px}.weather-values strong{font-size:16px}.weather-day small{color:#e5cdb8;font-size:11px}
+@media(max-width:850px){header .user span{display:none}.header-weather{gap:4px}.weather-day{padding:0 4px;min-width:54px}.weather-place{display:none}}
+@media(max-width:550px){header:has(.header-weather){flex-wrap:wrap;gap:8px}.header-weather{order:3;flex:1 0 100%;justify-content:center}.weather-place{display:grid}.weather-day{flex:1}.header-weather .weather-icon{font-size:17px}}
